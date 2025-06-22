@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -68,8 +67,16 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
   };
 
   const skipCard = () => {
-    setCurrentCard(null);
-    setShowCard(false);
+    // Skip just gets a new card without changing anything else
+    const card = getRandomCard();
+    if (card) {
+      setCurrentCard(card);
+    } else {
+      toast({
+        title: "המשחק הסתיים!",
+        description: "כל הקלפים נוצלו",
+      });
+    }
   };
 
   const copyGameStats = async () => {
@@ -126,7 +133,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
         <Button
           onClick={onNewGame}
           variant="outline"
-          className="bg-white/20 border-white/30 hover:bg-white/30"
+          className="bg-slate-700/50 border-cyan-400/50 hover:bg-cyan-500/20 hover:border-cyan-400"
         >
           <RotateCcw className="mr-2 h-4 w-4" />
           משחק חדש
@@ -134,7 +141,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
         <Button
           onClick={copyGameStats}
           variant="outline"
-          className="bg-white/20 border-white/30 hover:bg-white/30"
+          className="bg-slate-700/50 border-cyan-400/50 hover:bg-cyan-500/20 hover:border-cyan-400"
         >
           <Copy className="mr-2 h-4 w-4" />
           העתק סטטיסטיקות
@@ -148,20 +155,20 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
             key={team.id} 
             className={`p-4 text-center transition-all duration-300 ${
               index === gameStats.currentTeam 
-                ? 'bg-yellow-400/30 border-yellow-400 scale-105 shadow-lg' 
-                : 'bg-white/10 border-white/20'
+                ? 'bg-gradient-to-br from-orange-500/30 to-pink-500/30 border-orange-400 scale-105 shadow-lg shadow-orange-900/50' 
+                : 'bg-slate-800/40 border-slate-600/50'
             }`}
           >
             <div className="font-bold text-lg mb-1">{team.name}</div>
-            <div className="text-3xl font-bold text-yellow-300">{team.score}</div>
+            <div className="text-3xl font-bold text-cyan-300">{team.score}</div>
           </Card>
         ))}
       </div>
 
       {/* Current Turn */}
-      <Card className="bg-gradient-to-r from-yellow-400/20 to-orange-400/20 border-yellow-400/40 p-6 text-center">
+      <Card className="bg-gradient-to-r from-orange-500/20 to-pink-500/20 border-orange-400/40 p-6 text-center shadow-lg shadow-orange-900/30">
         <h2 className="text-2xl font-bold mb-2">תור הקבוצה:</h2>
-        <div className="text-4xl font-bold text-yellow-300 animate-pulse">
+        <div className="text-4xl font-bold text-orange-300 animate-pulse">
           {currentTeam.name}
         </div>
       </Card>
@@ -172,18 +179,15 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
           <Button
             onClick={drawCard}
             disabled={gameStats.usedCards.size >= SAMPLE_CARDS.length}
-            className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold text-2xl py-8 px-12 rounded-xl transition-all duration-300 hover:scale-105"
+            className="bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold text-2xl py-8 px-12 rounded-xl transition-all duration-300 hover:scale-105 shadow-lg shadow-blue-900/50"
           >
             שלוף קלף חדש!
           </Button>
-          <p className="mt-4 text-white/80">
-            קלפים נותרים: {SAMPLE_CARDS.length - gameStats.usedCards.size}
-          </p>
         </div>
       ) : (
         <div className="space-y-6">
           {/* Current Card */}
-          <Card className="bg-white text-black p-8 text-center shadow-2xl transform scale-105 animate-scale-in">
+          <Card className="bg-gradient-to-br from-slate-100 to-white text-black p-8 text-center shadow-2xl transform scale-105 animate-scale-in border-2 border-cyan-400/50">
             <div className="text-3xl md:text-4xl font-bold">
               {currentCard?.text}
             </div>
@@ -193,7 +197,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
           <div className="flex gap-4 justify-center">
             <Button
               onClick={() => handleResult(false)}
-              className="bg-red-500 hover:bg-red-600 text-white font-bold py-6 px-8 rounded-xl text-xl transition-all duration-300 hover:scale-105"
+              className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-6 px-8 rounded-xl text-xl transition-all duration-300 hover:scale-105 shadow-lg shadow-red-900/50"
             >
               <X className="mr-2 h-6 w-6" />
               כישלון
@@ -202,7 +206,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
             <Button
               onClick={skipCard}
               variant="outline"
-              className="bg-white/20 border-white/30 hover:bg-white/30 font-bold py-6 px-8 rounded-xl text-xl"
+              className="bg-slate-700/50 border-cyan-400/50 hover:bg-cyan-500/20 hover:border-cyan-400 font-bold py-6 px-8 rounded-xl text-xl"
             >
               <SkipForward className="mr-2 h-6 w-6" />
               דלג
@@ -210,7 +214,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
             
             <Button
               onClick={() => handleResult(true)}
-              className="bg-green-500 hover:bg-green-600 text-white font-bold py-6 px-8 rounded-xl text-xl transition-all duration-300 hover:scale-105"
+              className="bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white font-bold py-6 px-8 rounded-xl text-xl transition-all duration-300 hover:scale-105 shadow-lg shadow-green-900/50"
             >
               <Check className="mr-2 h-6 w-6" />
               הצלחה
