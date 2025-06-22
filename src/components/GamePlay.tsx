@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -20,6 +21,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
   const [timerActive, setTimerActive] = useState(false);
   const [timerStarted, setTimerStarted] = useState(false);
   const [timeUp, setTimeUp] = useState(false);
+  const [cardStartTime, setCardStartTime] = useState<number | null>(null);
   const { toast } = useToast();
 
   const getTimerDuration = () => {
@@ -68,6 +70,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
       setShowCard(true);
       setTimerStarted(false);
       setTimeUp(false);
+      setCardStartTime(null);
       const duration = getTimerDuration();
       setTimeLeft(duration);
     } else {
@@ -81,6 +84,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
   const startTimer = () => {
     setTimerActive(true);
     setTimerStarted(true);
+    setCardStartTime(Date.now());
   };
 
   const handleResult = (success: boolean) => {
@@ -90,9 +94,15 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
     const newStats = { ...gameStats };
     const currentTeamIndex = gameStats.currentTeam;
     
+    let timeTaken = null;
+    if (success && cardStartTime && timerStarted) {
+      timeTaken = Math.ceil((Date.now() - cardStartTime) / 1000);
+    }
+    
     newStats.teams[currentTeamIndex].cards.push({
       card: currentCard,
-      success
+      success,
+      timeTaken
     });
     
     if (success) {
@@ -108,14 +118,23 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
     setTimeLeft(null);
     setTimerStarted(false);
     setTimeUp(false);
+    setCardStartTime(null);
   };
 
   const skipCard = () => {
+    if (!currentCard) return;
+    
+    // Mark the skipped card as used
+    const newStats = { ...gameStats };
+    newStats.usedCards.add(currentCard.id);
+    setGameStats(newStats);
+    
     const card = getRandomCard();
     if (card) {
       setCurrentCard(card);
       setTimerStarted(false);
       setTimeUp(false);
+      setCardStartTime(null);
       const duration = getTimerDuration();
       setTimeLeft(duration);
       setTimerActive(false);
@@ -124,6 +143,8 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
         title: "המשחק הסתיים!",
         description: "כל הקלפים נוצלו",
       });
+      setCurrentCard(null);
+      setShowCard(false);
     }
   };
 
@@ -161,7 +182,11 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
       text += `${team.name}:\n`;
       team.cards.forEach(cardResult => {
         const emoji = cardResult.success ? "✅" : "❌";
-        text += `${emoji} ${cardResult.card.text}\n`;
+        let cardText = `${emoji} ${cardResult.card.text}`;
+        if (cardResult.success && cardResult.timeTaken) {
+          cardText += ` (${cardResult.timeTaken} שניות)`;
+        }
+        text += `${cardText}\n`;
       });
       text += "\n";
     });
@@ -215,7 +240,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
             key={team.id} 
             className={`p-2 text-center transition-all duration-300 relative overflow-hidden ${
               index === gameStats.currentTeam 
-                ? 'bg-gradient-to-br from-red-600/30 to-red-800/30 border-red-400 scale-105 shadow-lg shadow-red-900/50' 
+                ? 'bg-gradient-to-br from-red-800/60 to-red-900/60 border-red-400 scale-105 shadow-lg shadow-red-900/50' 
                 : 'bg-black/60 border-gray-600/50'
             }`}
           >
@@ -228,7 +253,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
       </div>
 
       {/* Current Turn */}
-      <Card className="bg-gradient-to-r from-blue-600/40 to-blue-800/40 border-blue-500/50 p-2 text-center shadow-lg shadow-blue-900/50 relative overflow-hidden">
+      <Card className="bg-gradient-to-r from-blue-800/60 to-blue-900/60 border-blue-500/50 p-2 text-center shadow-lg shadow-blue-900/50 relative overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-blue-700 animate-pulse"></div>
         <div className="text-sm font-bold text-white">תור: {currentTeam.name}</div>
       </Card>

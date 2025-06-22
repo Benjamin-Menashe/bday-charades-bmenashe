@@ -7,6 +7,7 @@ export interface Card {
 export interface TeamCard {
   card: Card;
   success: boolean;
+  timeTaken?: number; // Time in seconds for successful guesses
 }
 
 export interface Team {
