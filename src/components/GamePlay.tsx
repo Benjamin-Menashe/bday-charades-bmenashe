@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -150,7 +149,6 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
     
     const sortedTeams = [...gameStats.teams].sort((a, b) => b.score - a.score);
     
-    text += "🏆 דירוג הקבוצות:\n";
     sortedTeams.forEach((team, index) => {
       const trophy = index === 0 ? "🏆 " : "";
       text += `${trophy}${team.name}: ${team.score} נקודות\n`;
