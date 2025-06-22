@@ -30,8 +30,22 @@ const Index = () => {
     setGameStats(null);
   };
 
+  const handleResetScores = () => {
+    if (gameStats) {
+      setGameStats({
+        teams: gameStats.teams.map(team => ({
+          ...team,
+          score: 0,
+          cards: []
+        })),
+        currentTeam: 0,
+        usedCards: new Set()
+      });
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-red-950 text-white relative overflow-hidden" dir="rtl">
+    <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-red-950 text-white relative overflow-hidden" dir="rtl" style={{ fontFamily: 'Arial, sans-serif' }}>
       {/* Cyberpunk grid background */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,0,60,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,0,60,0.03)_1px,transparent_1px)] bg-[size:100px_100px]"></div>
       
@@ -42,7 +56,7 @@ const Index = () => {
       <div className="container mx-auto px-4 py-8 relative z-10">
         {/* Header */}
         <div className="text-center mb-8 animate-fade-in">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-shadow-lg bg-gradient-to-r from-red-500 via-orange-500 to-cyan-400 bg-clip-text text-transparent tracking-wide font-mono">
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-white tracking-wide">
             משחק המסיבות של גלעד
           </h1>
           <div className="w-32 h-1 bg-gradient-to-r from-red-500 to-cyan-400 mx-auto rounded-full"></div>
@@ -56,12 +70,13 @@ const Index = () => {
             gameStats={gameStats!} 
             setGameStats={setGameStats}
             onNewGame={handleNewGame}
+            onResetScores={handleResetScores}
           />
         )}
 
         {/* Footer */}
         <div className="text-center mt-12 text-gray-400">
-          <p className="text-sm font-mono tracking-wider">--נכתב ופותח על ידי בנימין מנשה--</p>
+          <p className="text-sm tracking-wider">--נכתב ופותח על ידי בנימין מנשה--</p>
         </div>
       </div>
     </div>

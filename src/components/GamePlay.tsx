@@ -4,20 +4,23 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { GameStats, Card as GameCard } from '@/types/game';
 import { SAMPLE_CARDS } from '@/data/cards';
-import { Check, X, SkipForward, RotateCcw, Copy, Timer } from 'lucide-react';
+import { Check, X, SkipForward, RotateCcw, Copy, Timer, Play } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface GamePlayProps {
   gameStats: GameStats;
   setGameStats: (stats: GameStats) => void;
   onNewGame: () => void;
+  onResetScores: () => void;
 }
 
-export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) => {
+export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: GamePlayProps) => {
   const [currentCard, setCurrentCard] = useState<GameCard | null>(null);
   const [showCard, setShowCard] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const [timerActive, setTimerActive] = useState(false);
+  const [timerStarted, setTimerStarted] = useState(false);
+  const [timeUp, setTimeUp] = useState(false);
   const { toast } = useToast();
 
   const getTimerDuration = () => {
@@ -35,12 +38,12 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
         setTimeLeft(prev => {
           if (prev === null || prev <= 1) {
             setTimerActive(false);
+            setTimeUp(true);
             toast({
               title: "הזמן נגמר!",
-              description: "עבר לקבוצה הבאה",
+              description: "סיימו את התור",
               variant: "destructive"
             });
-            handleTimeUp();
             return 0;
           }
           return prev - 1;
@@ -49,16 +52,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
     }
 
     return () => clearInterval(interval);
-  }, [timerActive, timeLeft]);
-
-  const handleTimeUp = () => {
-    const newStats = { ...gameStats };
-    newStats.currentTeam = (gameStats.currentTeam + 1) % gameStats.teams.length;
-    setGameStats(newStats);
-    setCurrentCard(null);
-    setShowCard(false);
-    setTimeLeft(null);
-  };
+  }, [timerActive, timeLeft, toast]);
 
   const getRandomCard = (): GameCard | null => {
     const availableCards = SAMPLE_CARDS.filter(card => !gameStats.usedCards.has(card.id));
@@ -73,15 +67,21 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
     if (card) {
       setCurrentCard(card);
       setShowCard(true);
+      setTimerStarted(false);
+      setTimeUp(false);
       const duration = getTimerDuration();
       setTimeLeft(duration);
-      setTimerActive(true);
     } else {
       toast({
         title: "המשחק הסתיים!",
         description: "כל הקלפים נוצלו",
       });
     }
+  };
+
+  const startTimer = () => {
+    setTimerActive(true);
+    setTimerStarted(true);
   };
 
   const handleResult = (success: boolean) => {
@@ -107,12 +107,19 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
     setCurrentCard(null);
     setShowCard(false);
     setTimeLeft(null);
+    setTimerStarted(false);
+    setTimeUp(false);
   };
 
   const skipCard = () => {
     const card = getRandomCard();
     if (card) {
       setCurrentCard(card);
+      setTimerStarted(false);
+      setTimeUp(false);
+      const duration = getTimerDuration();
+      setTimeLeft(duration);
+      setTimerActive(false);
     } else {
       toast({
         title: "המשחק הסתיים!",
@@ -174,53 +181,39 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
   const currentTeam = gameStats.teams[gameStats.currentTeam];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-4 relative">
+      {/* Time Up Overlay */}
+      {timeUp && (
+        <div className="fixed inset-0 bg-red-900/50 backdrop-blur-sm z-10 pointer-events-none"></div>
+      )}
+
       {/* Game Controls */}
-      <div className="flex gap-3 justify-center">
+      <div className="flex gap-2 justify-center relative z-20">
         <Button
           onClick={onNewGame}
           variant="outline"
           size="sm"
-          className="bg-black/40 border-cyan-400/50 hover:bg-cyan-500/20 hover:border-cyan-400 text-white h-8 px-3 text-xs font-mono"
+          className="bg-black/60 border-cyan-400/50 hover:bg-cyan-500/20 hover:border-cyan-400 text-white h-7 px-2 text-xs"
         >
           <RotateCcw className="mr-1 h-3 w-3" />
           משחק חדש
         </Button>
         <Button
-          onClick={copyGameStats}
+          onClick={onResetScores}
           variant="outline"
           size="sm"
-          className="bg-black/40 border-red-400/50 hover:bg-red-500/20 hover:border-red-400 text-white h-8 px-3 text-xs font-mono"
+          className="bg-black/60 border-yellow-400/50 hover:bg-yellow-500/20 hover:border-yellow-400 text-white h-7 px-2 text-xs"
         >
-          <Copy className="mr-1 h-3 w-3" />
-          העתק סטטיסטיקות
+          איפוס ניקוד
         </Button>
       </div>
 
-      {/* Timer Display */}
-      {timeLeft !== null && (
-        <div className="text-center">
-          <Card className={`inline-block p-3 ${
-            timeLeft <= 10 ? 'bg-red-900/40 border-red-400 animate-pulse' : 'bg-black/60 border-cyan-400/50'
-          } backdrop-blur-md`}>
-            <div className="flex items-center gap-2">
-              <Timer className="h-4 w-4 text-cyan-400" />
-              <span className={`text-lg font-mono font-bold ${
-                timeLeft <= 10 ? 'text-red-400' : 'text-cyan-400'
-              }`}>
-                {formatTime(timeLeft)}
-              </span>
-            </div>
-          </Card>
-        </div>
-      )}
-
       {/* Team Scores */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {gameStats.teams.map((team, index) => (
           <Card 
             key={team.id} 
-            className={`p-3 text-center transition-all duration-300 relative overflow-hidden ${
+            className={`p-2 text-center transition-all duration-300 relative overflow-hidden ${
               index === gameStats.currentTeam 
                 ? 'bg-gradient-to-br from-red-600/30 to-red-800/30 border-red-400 scale-105 shadow-lg shadow-red-900/50' 
                 : 'bg-black/60 border-gray-600/50'
@@ -229,71 +222,111 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
             {index === gameStats.currentTeam && (
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-red-400 to-transparent animate-pulse"></div>
             )}
-            <div className="font-bold text-sm mb-1 font-mono">{team.name}</div>
-            <div className="text-2xl font-bold text-red-400 font-mono">{team.score}</div>
+            <div className="font-bold text-xs mb-1 text-white">{team.name} - {team.score}</div>
           </Card>
         ))}
       </div>
 
       {/* Current Turn */}
-      <Card className="bg-gradient-to-r from-red-600/20 to-red-800/20 border-red-400/40 p-4 text-center shadow-lg shadow-red-900/30 relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 to-cyan-400 animate-pulse"></div>
-        <h2 className="text-lg font-bold mb-2 font-mono">תור הקבוצה:</h2>
-        <div className="text-2xl font-bold text-red-400 animate-pulse font-mono tracking-wide">
-          {currentTeam.name}
-        </div>
+      <Card className="bg-gradient-to-r from-blue-600/20 to-blue-800/20 border-blue-400/40 p-2 text-center shadow-lg shadow-blue-900/30 relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-cyan-400 animate-pulse"></div>
+        <div className="text-sm font-bold text-blue-400">תור: {currentTeam.name}</div>
       </Card>
 
       {/* Card Display */}
       {!showCard ? (
-        <div className="text-center">
+        <div className="text-center relative z-20">
           <Button
             onClick={drawCard}
             disabled={gameStats.usedCards.size >= SAMPLE_CARDS.length}
-            className="bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-bold text-lg py-6 px-8 rounded-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-red-900/50 font-mono tracking-wide border border-red-500/30"
+            className="bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-bold text-base py-4 px-6 rounded-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-red-900/50 border border-red-500/30"
           >
             שלוף קלף חדש!
           </Button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3 relative z-20">
+          {/* Timer Display */}
+          {timeLeft !== null && timerStarted && (
+            <div className="text-center">
+              <Card className={`inline-block p-2 ${
+                timeLeft <= 10 ? 'bg-red-900/40 border-red-400 animate-pulse' : 'bg-black/60 border-cyan-400/50'
+              } backdrop-blur-md`}>
+                <div className="flex items-center gap-2">
+                  <Timer className="h-3 w-3 text-cyan-400" />
+                  <span className={`text-sm font-bold ${
+                    timeLeft <= 10 ? 'text-red-400' : 'text-cyan-400'
+                  }`}>
+                    {formatTime(timeLeft)}
+                  </span>
+                </div>
+              </Card>
+            </div>
+          )}
+
           {/* Current Card */}
-          <Card className="bg-gradient-to-br from-gray-100 to-white text-black p-6 text-center shadow-2xl transform scale-105 animate-scale-in border-2 border-cyan-400/50 relative overflow-hidden">
+          <Card className="bg-gradient-to-br from-gray-100 to-white text-black p-4 text-center shadow-2xl transform scale-105 animate-scale-in border-2 border-cyan-400/50 relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 to-cyan-400"></div>
-            <div className="text-2xl md:text-3xl font-bold font-mono">
+            <div className="text-xl md:text-2xl font-bold">
               {currentCard?.text}
             </div>
           </Card>
 
-          {/* Action Buttons */}
-          <div className="flex gap-3 justify-center">
-            <Button
-              onClick={() => handleResult(false)}
-              className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 px-6 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-red-900/50 font-mono border border-red-500/30"
-            >
-              <X className="mr-1 h-4 w-4" />
-              כישלון
-            </Button>
+          {/* Timer and Skip Buttons */}
+          <div className="flex gap-2 justify-center">
+            {!timerStarted ? (
+              <Button
+                onClick={startTimer}
+                className="bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white font-bold py-3 px-4 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-green-900/50 border border-green-500/30"
+              >
+                <Play className="mr-1 h-3 w-3" />
+                התחל
+              </Button>
+            ) : null}
             
             <Button
               onClick={skipCard}
               variant="outline"
-              className="bg-black/40 border-gray-500/50 hover:bg-gray-500/20 hover:border-gray-400 text-white font-bold py-4 px-6 rounded-lg text-sm font-mono"
+              className="bg-black/40 border-gray-500/50 hover:bg-gray-500/20 hover:border-gray-400 text-white font-bold py-3 px-4 rounded-lg text-sm"
             >
-              <SkipForward className="mr-1 h-4 w-4" />
+              <SkipForward className="mr-1 h-3 w-3" />
               דלג
+            </Button>
+          </div>
+
+          {/* Success/Failure Buttons */}
+          <div className="flex gap-2 justify-center">
+            <Button
+              onClick={() => handleResult(false)}
+              className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-3 px-4 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-red-900/50 border border-red-500/30"
+            >
+              <X className="mr-1 h-3 w-3" />
+              כישלון
             </Button>
             
             <Button
               onClick={() => handleResult(true)}
-              className="bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white font-bold py-4 px-6 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-green-900/50 font-mono border border-green-500/30"
+              className="bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white font-bold py-3 px-4 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-green-900/50 border border-green-500/30"
             >
-              <Check className="mr-1 h-4 w-4" />
+              <Check className="mr-1 h-3 w-3" />
               הצלחה
             </Button>
           </div>
         </div>
       )}
+
+      {/* Copy Stats Button */}
+      <div className="text-center pt-4 relative z-20">
+        <Button
+          onClick={copyGameStats}
+          variant="outline"
+          size="sm"
+          className="bg-black/40 border-red-400/50 hover:bg-red-500/20 hover:border-red-400 text-white h-7 px-2 text-xs"
+        >
+          <Copy className="mr-1 h-3 w-3" />
+          העתק סטטיסטיקות
+        </Button>
+      </div>
     </div>
   );
 };
