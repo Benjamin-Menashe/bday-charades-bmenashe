@@ -1,9 +1,10 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { GameStats, Card as GameCard } from '@/types/game';
 import { SAMPLE_CARDS } from '@/data/cards';
-import { Check, X, SkipForward, RotateCcw, Copy } from 'lucide-react';
+import { Check, X, SkipForward, RotateCcw, Copy, Timer } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface GamePlayProps {
@@ -15,7 +16,49 @@ interface GamePlayProps {
 export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) => {
   const [currentCard, setCurrentCard] = useState<GameCard | null>(null);
   const [showCard, setShowCard] = useState(false);
+  const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  const [timerActive, setTimerActive] = useState(false);
   const { toast } = useToast();
+
+  const getTimerDuration = () => {
+    const currentTeamScore = gameStats.teams[gameStats.currentTeam].score;
+    if (currentTeamScore < 2) return 120;
+    if (currentTeamScore <= 5) return 90;
+    return 60;
+  };
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    
+    if (timerActive && timeLeft !== null && timeLeft > 0) {
+      interval = setInterval(() => {
+        setTimeLeft(prev => {
+          if (prev === null || prev <= 1) {
+            setTimerActive(false);
+            toast({
+              title: "הזמן נגמר!",
+              description: "עבר לקבוצה הבאה",
+              variant: "destructive"
+            });
+            handleTimeUp();
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+
+    return () => clearInterval(interval);
+  }, [timerActive, timeLeft]);
+
+  const handleTimeUp = () => {
+    const newStats = { ...gameStats };
+    newStats.currentTeam = (gameStats.currentTeam + 1) % gameStats.teams.length;
+    setGameStats(newStats);
+    setCurrentCard(null);
+    setShowCard(false);
+    setTimeLeft(null);
+  };
 
   const getRandomCard = (): GameCard | null => {
     const availableCards = SAMPLE_CARDS.filter(card => !gameStats.usedCards.has(card.id));
@@ -30,6 +73,9 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
     if (card) {
       setCurrentCard(card);
       setShowCard(true);
+      const duration = getTimerDuration();
+      setTimeLeft(duration);
+      setTimerActive(true);
     } else {
       toast({
         title: "המשחק הסתיים!",
@@ -41,33 +87,29 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
   const handleResult = (success: boolean) => {
     if (!currentCard) return;
 
+    setTimerActive(false);
     const newStats = { ...gameStats };
     const currentTeamIndex = gameStats.currentTeam;
     
-    // Add card to team's history
     newStats.teams[currentTeamIndex].cards.push({
       card: currentCard,
       success
     });
     
-    // Update score
     if (success) {
       newStats.teams[currentTeamIndex].score += 1;
     }
     
-    // Mark card as used
     newStats.usedCards.add(currentCard.id);
-    
-    // Move to next team
     newStats.currentTeam = (currentTeamIndex + 1) % gameStats.teams.length;
     
     setGameStats(newStats);
     setCurrentCard(null);
     setShowCard(false);
+    setTimeLeft(null);
   };
 
   const skipCard = () => {
-    // Skip just gets a new card without changing anything else
     const card = getRandomCard();
     if (card) {
       setCurrentCard(card);
@@ -99,7 +141,6 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
   const generateStatsText = () => {
     let text = "🎭 משחק המסיבות של גלעד - תוצאות המשחק 🎭\n\n";
     
-    // Sort teams by score
     const sortedTeams = [...gameStats.teams].sort((a, b) => b.score - a.score);
     
     text += "🏆 דירוג הקבוצות:\n";
@@ -124,51 +165,81 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
     return text;
   };
 
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
   const currentTeam = gameStats.teams[gameStats.currentTeam];
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Game Controls */}
-      <div className="flex gap-4 justify-center">
+      <div className="flex gap-3 justify-center">
         <Button
           onClick={onNewGame}
           variant="outline"
-          className="bg-slate-700/50 border-cyan-400/50 hover:bg-cyan-500/20 hover:border-cyan-400"
+          size="sm"
+          className="bg-black/40 border-cyan-400/50 hover:bg-cyan-500/20 hover:border-cyan-400 text-white h-8 px-3 text-xs font-mono"
         >
-          <RotateCcw className="mr-2 h-4 w-4" />
+          <RotateCcw className="mr-1 h-3 w-3" />
           משחק חדש
         </Button>
         <Button
           onClick={copyGameStats}
           variant="outline"
-          className="bg-slate-700/50 border-cyan-400/50 hover:bg-cyan-500/20 hover:border-cyan-400"
+          size="sm"
+          className="bg-black/40 border-red-400/50 hover:bg-red-500/20 hover:border-red-400 text-white h-8 px-3 text-xs font-mono"
         >
-          <Copy className="mr-2 h-4 w-4" />
+          <Copy className="mr-1 h-3 w-3" />
           העתק סטטיסטיקות
         </Button>
       </div>
 
+      {/* Timer Display */}
+      {timeLeft !== null && (
+        <div className="text-center">
+          <Card className={`inline-block p-3 ${
+            timeLeft <= 10 ? 'bg-red-900/40 border-red-400 animate-pulse' : 'bg-black/60 border-cyan-400/50'
+          } backdrop-blur-md`}>
+            <div className="flex items-center gap-2">
+              <Timer className="h-4 w-4 text-cyan-400" />
+              <span className={`text-lg font-mono font-bold ${
+                timeLeft <= 10 ? 'text-red-400' : 'text-cyan-400'
+              }`}>
+                {formatTime(timeLeft)}
+              </span>
+            </div>
+          </Card>
+        </div>
+      )}
+
       {/* Team Scores */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {gameStats.teams.map((team, index) => (
           <Card 
             key={team.id} 
-            className={`p-4 text-center transition-all duration-300 ${
+            className={`p-3 text-center transition-all duration-300 relative overflow-hidden ${
               index === gameStats.currentTeam 
-                ? 'bg-gradient-to-br from-orange-500/30 to-pink-500/30 border-orange-400 scale-105 shadow-lg shadow-orange-900/50' 
-                : 'bg-slate-800/40 border-slate-600/50'
+                ? 'bg-gradient-to-br from-red-600/30 to-red-800/30 border-red-400 scale-105 shadow-lg shadow-red-900/50' 
+                : 'bg-black/60 border-gray-600/50'
             }`}
           >
-            <div className="font-bold text-lg mb-1">{team.name}</div>
-            <div className="text-3xl font-bold text-cyan-300">{team.score}</div>
+            {index === gameStats.currentTeam && (
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-red-400 to-transparent animate-pulse"></div>
+            )}
+            <div className="font-bold text-sm mb-1 font-mono">{team.name}</div>
+            <div className="text-2xl font-bold text-red-400 font-mono">{team.score}</div>
           </Card>
         ))}
       </div>
 
       {/* Current Turn */}
-      <Card className="bg-gradient-to-r from-orange-500/20 to-pink-500/20 border-orange-400/40 p-6 text-center shadow-lg shadow-orange-900/30">
-        <h2 className="text-2xl font-bold mb-2">תור הקבוצה:</h2>
-        <div className="text-4xl font-bold text-orange-300 animate-pulse">
+      <Card className="bg-gradient-to-r from-red-600/20 to-red-800/20 border-red-400/40 p-4 text-center shadow-lg shadow-red-900/30 relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 to-cyan-400 animate-pulse"></div>
+        <h2 className="text-lg font-bold mb-2 font-mono">תור הקבוצה:</h2>
+        <div className="text-2xl font-bold text-red-400 animate-pulse font-mono tracking-wide">
           {currentTeam.name}
         </div>
       </Card>
@@ -179,44 +250,45 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame }: GamePlayProps) 
           <Button
             onClick={drawCard}
             disabled={gameStats.usedCards.size >= SAMPLE_CARDS.length}
-            className="bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold text-2xl py-8 px-12 rounded-xl transition-all duration-300 hover:scale-105 shadow-lg shadow-blue-900/50"
+            className="bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-bold text-lg py-6 px-8 rounded-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-red-900/50 font-mono tracking-wide border border-red-500/30"
           >
             שלוף קלף חדש!
           </Button>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Current Card */}
-          <Card className="bg-gradient-to-br from-slate-100 to-white text-black p-8 text-center shadow-2xl transform scale-105 animate-scale-in border-2 border-cyan-400/50">
-            <div className="text-3xl md:text-4xl font-bold">
+          <Card className="bg-gradient-to-br from-gray-100 to-white text-black p-6 text-center shadow-2xl transform scale-105 animate-scale-in border-2 border-cyan-400/50 relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 to-cyan-400"></div>
+            <div className="text-2xl md:text-3xl font-bold font-mono">
               {currentCard?.text}
             </div>
           </Card>
 
           {/* Action Buttons */}
-          <div className="flex gap-4 justify-center">
+          <div className="flex gap-3 justify-center">
             <Button
               onClick={() => handleResult(false)}
-              className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-6 px-8 rounded-xl text-xl transition-all duration-300 hover:scale-105 shadow-lg shadow-red-900/50"
+              className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 px-6 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-red-900/50 font-mono border border-red-500/30"
             >
-              <X className="mr-2 h-6 w-6" />
+              <X className="mr-1 h-4 w-4" />
               כישלון
             </Button>
             
             <Button
               onClick={skipCard}
               variant="outline"
-              className="bg-slate-700/50 border-cyan-400/50 hover:bg-cyan-500/20 hover:border-cyan-400 font-bold py-6 px-8 rounded-xl text-xl"
+              className="bg-black/40 border-gray-500/50 hover:bg-gray-500/20 hover:border-gray-400 text-white font-bold py-4 px-6 rounded-lg text-sm font-mono"
             >
-              <SkipForward className="mr-2 h-6 w-6" />
+              <SkipForward className="mr-1 h-4 w-4" />
               דלג
             </Button>
             
             <Button
               onClick={() => handleResult(true)}
-              className="bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white font-bold py-6 px-8 rounded-xl text-xl transition-all duration-300 hover:scale-105 shadow-lg shadow-green-900/50"
+              className="bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white font-bold py-4 px-6 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-green-900/50 font-mono border border-green-500/30"
             >
-              <Check className="mr-2 h-6 w-6" />
+              <Check className="mr-1 h-4 w-4" />
               הצלחה
             </Button>
           </div>
