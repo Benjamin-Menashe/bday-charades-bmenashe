@@ -11,7 +11,12 @@ interface GameSetupProps {
 
 export const GameSetup = ({ onStartGame }: GameSetupProps) => {
   const [teamCount, setTeamCount] = useState(2);
-  const [teamNames, setTeamNames] = useState<string[]>(['קבוצה 1', 'קבוצה 2']);
+  const [teamNames, setTeamNames] = useState<string[]>(['קבוצה א', 'קבוצה ב']);
+
+  const defaultTeamNames = [
+    'קבוצה א', 'קבוצה ב', 'קבוצה ג', 'קבוצה ד', 
+    'קבוצה ה', 'קבוצה ו', 'קבוצה ז', 'קבוצה ח'
+  ];
 
   const adjustTeamCount = (delta: number) => {
     const newCount = Math.max(1, Math.min(8, teamCount + delta));
@@ -20,7 +25,7 @@ export const GameSetup = ({ onStartGame }: GameSetupProps) => {
     const newTeamNames = [...teamNames];
     if (newCount > teamNames.length) {
       for (let i = teamNames.length; i < newCount; i++) {
-        newTeamNames.push(`קבוצה ${i + 1}`);
+        newTeamNames.push(defaultTeamNames[i]);
       }
     } else {
       newTeamNames.splice(newCount);
@@ -34,10 +39,17 @@ export const GameSetup = ({ onStartGame }: GameSetupProps) => {
     setTeamNames(newTeamNames);
   };
 
+  const handleInputFocus = (index: number) => {
+    const newTeamNames = [...teamNames];
+    newTeamNames[index] = '';
+    setTeamNames(newTeamNames);
+  };
+
   const handleStartGame = () => {
-    if (teamNames.every(name => name.trim())) {
-      onStartGame(teamNames);
-    }
+    const finalTeamNames = teamNames.map((name, index) => 
+      name.trim() || defaultTeamNames[index]
+    );
+    onStartGame(finalTeamNames);
   };
 
   return (
@@ -86,7 +98,8 @@ export const GameSetup = ({ onStartGame }: GameSetupProps) => {
               <Input
                 value={name}
                 onChange={(e) => updateTeamName(index, e.target.value)}
-                placeholder={`שם קבוצה ${index + 1}`}
+                onFocus={() => handleInputFocus(index)}
+                placeholder={defaultTeamNames[index]}
                 className="bg-black/40 border-gray-600/50 text-white placeholder:text-gray-500 text-center text-sm font-mono focus:border-red-400 focus:ring-red-400/50 h-10"
                 dir="rtl"
               />
@@ -97,7 +110,6 @@ export const GameSetup = ({ onStartGame }: GameSetupProps) => {
         {/* Start Game Button */}
         <Button
           onClick={handleStartGame}
-          disabled={!teamNames.every(name => name.trim())}
           className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-bold text-sm py-4 rounded-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-red-900/50 font-mono tracking-wide border border-red-500/30"
         >
           <Play className="mr-2 h-4 w-4" />

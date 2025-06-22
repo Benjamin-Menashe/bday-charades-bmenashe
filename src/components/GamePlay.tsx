@@ -222,15 +222,15 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
             {index === gameStats.currentTeam && (
               <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-red-400 to-transparent animate-pulse"></div>
             )}
-            <div className="font-bold text-xs mb-1 text-white">{team.name} - {team.score}</div>
+            <div className="font-bold text-xs text-white">{team.name} - {team.score}</div>
           </Card>
         ))}
       </div>
 
       {/* Current Turn */}
-      <Card className="bg-gradient-to-r from-blue-600/20 to-blue-800/20 border-blue-400/40 p-2 text-center shadow-lg shadow-blue-900/30 relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-cyan-400 animate-pulse"></div>
-        <div className="text-sm font-bold text-blue-400">תור: {currentTeam.name}</div>
+      <Card className="bg-gradient-to-r from-red-800/40 to-red-900/40 border-red-600/50 p-2 text-center shadow-lg shadow-red-900/50 relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 to-red-800 animate-pulse"></div>
+        <div className="text-sm font-bold text-red-300">תור: {currentTeam.name}</div>
       </Card>
 
       {/* Card Display */}
@@ -246,24 +246,6 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
         </div>
       ) : (
         <div className="space-y-3 relative z-20">
-          {/* Timer Display */}
-          {timeLeft !== null && timerStarted && (
-            <div className="text-center">
-              <Card className={`inline-block p-2 ${
-                timeLeft <= 10 ? 'bg-red-900/40 border-red-400 animate-pulse' : 'bg-black/60 border-cyan-400/50'
-              } backdrop-blur-md`}>
-                <div className="flex items-center gap-2">
-                  <Timer className="h-3 w-3 text-cyan-400" />
-                  <span className={`text-sm font-bold ${
-                    timeLeft <= 10 ? 'text-red-400' : 'text-cyan-400'
-                  }`}>
-                    {formatTime(timeLeft)}
-                  </span>
-                </div>
-              </Card>
-            </div>
-          )}
-
           {/* Current Card */}
           <Card className="bg-gradient-to-br from-gray-100 to-white text-black p-4 text-center shadow-2xl transform scale-105 animate-scale-in border-2 border-cyan-400/50 relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 to-cyan-400"></div>
@@ -277,12 +259,25 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
             {!timerStarted ? (
               <Button
                 onClick={startTimer}
-                className="bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white font-bold py-3 px-4 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-green-900/50 border border-green-500/30"
+                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-3 px-4 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-blue-900/50 border border-blue-500/30"
               >
                 <Play className="mr-1 h-3 w-3" />
                 התחל
               </Button>
-            ) : null}
+            ) : (
+              <Card className={`inline-block p-2 ${
+                timeLeft! <= 10 ? 'bg-red-900/40 border-red-400 animate-pulse' : 'bg-black/60 border-cyan-400/50'
+              } backdrop-blur-md`}>
+                <div className="flex items-center gap-2">
+                  <Timer className="h-3 w-3 text-cyan-400" />
+                  <span className={`text-sm font-bold ${
+                    timeLeft! <= 10 ? 'text-red-400' : 'text-cyan-400'
+                  }`}>
+                    {formatTime(timeLeft!)}
+                  </span>
+                </div>
+              </Card>
+            )}
             
             <Button
               onClick={skipCard}
