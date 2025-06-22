@@ -168,7 +168,8 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
       text += "\n";
     });
     
-    text += "\nbday-charades-bmenashe.lovable.app";
+    text += "\n--נכתב ופותח על ידי בנימין מנשה--\n";
+    text += "bday-charades-bmenashe.lovable.app";
     
     return text;
   };
@@ -260,13 +261,13 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
             {!timerStarted ? (
               <Button
                 onClick={startTimer}
-                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-3 px-4 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-blue-900/50 border border-blue-500/30"
+                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-3 px-4 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-blue-900/50 border border-blue-500/30 min-w-[120px] h-[44px]"
               >
                 <Play className="mr-1 h-3 w-3" />
                 התחל טיימר
               </Button>
             ) : (
-              <Card className={`inline-block p-2 ${
+              <Card className={`inline-block p-2 min-w-[120px] h-[44px] flex items-center justify-center ${
                 timeLeft! <= 10 ? 'bg-red-900/40 border-red-400 animate-pulse' : 'bg-black/60 border-cyan-400/50'
               } backdrop-blur-md`}>
                 <div className="flex items-center gap-2">

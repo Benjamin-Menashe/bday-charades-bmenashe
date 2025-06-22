@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { GameSetup } from '@/components/GameSetup';
 import { GamePlay } from '@/components/GamePlay';
@@ -56,8 +55,8 @@ const Index = () => {
       <div className="container mx-auto px-4 py-8 relative z-10">
         {/* Header */}
         <div className="text-center mb-8 animate-fade-in">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-white tracking-wide">
-            משחק המסיבות של גלעד
+          <h1 className="text-4xl md:text-6xl font-bold mb-4 text-white tracking-wide leading-tight">
+            משחק המסיבות<br />של גלעד
           </h1>
           <div className="w-32 h-1 bg-gradient-to-r from-red-500 to-cyan-400 mx-auto rounded-full"></div>
         </div>
