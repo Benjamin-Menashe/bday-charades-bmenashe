@@ -1,5 +1,3 @@
-
-
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -167,7 +165,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
   };
 
   const generateStatsText = () => {
-    let text = "משחק המסיבות - תוצאות\n\n";
+    let text = "🎭 משחק המסיבות - תוצאות 🎭\n\n";
     
     const sortedTeams = [...gameStats.teams].sort((a, b) => b.score - a.score);
     
