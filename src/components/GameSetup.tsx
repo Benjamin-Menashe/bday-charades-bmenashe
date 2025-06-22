@@ -53,14 +53,14 @@ export const GameSetup = ({ onStartGame }: GameSetupProps) => {
   };
 
   return (
-    <div className="max-w-2xl mx-auto animate-scale-in">
+    <div className="max-w-2xl mx-auto animate-scale-in" style={{ fontFamily: 'Arial, sans-serif' }}>
       <Card className="bg-black/60 backdrop-blur-md border border-red-500/30 p-8 shadow-2xl shadow-red-900/20 relative overflow-hidden">
         {/* Cyberpunk accent lines */}
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-red-500 to-transparent"></div>
         <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
         
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold mb-4 bg-gradient-to-r from-red-400 to-cyan-400 bg-clip-text text-transparent font-mono tracking-wide">הגדרת המשחק</h2>
+          <h2 className="text-2xl font-bold mb-4 bg-gradient-to-r from-red-400 to-cyan-400 bg-clip-text text-transparent tracking-wide">הגדרת המשחק</h2>
         </div>
 
         {/* Team Count Selector */}
@@ -76,8 +76,8 @@ export const GameSetup = ({ onStartGame }: GameSetupProps) => {
           </Button>
           
           <div className="text-center">
-            <div className="text-xl font-bold text-red-400 font-mono">{teamCount}</div>
-            <div className="text-xs text-gray-400 font-mono">קבוצות</div>
+            <div className="text-xl font-bold text-red-400">{teamCount}</div>
+            <div className="text-xs text-gray-300">קבוצות</div>
           </div>
           
           <Button
@@ -100,7 +100,7 @@ export const GameSetup = ({ onStartGame }: GameSetupProps) => {
                 onChange={(e) => updateTeamName(index, e.target.value)}
                 onFocus={() => handleInputFocus(index)}
                 placeholder={defaultTeamNames[index]}
-                className="bg-black/40 border-gray-600/50 text-white placeholder:text-gray-500 text-center text-sm font-mono focus:border-red-400 focus:ring-red-400/50 h-10"
+                className="bg-black/40 border-gray-600/50 text-white placeholder:text-gray-400 text-center text-sm focus:border-red-400 focus:ring-red-400/50 h-10"
                 dir="rtl"
               />
             </div>
@@ -110,7 +110,7 @@ export const GameSetup = ({ onStartGame }: GameSetupProps) => {
         {/* Start Game Button */}
         <Button
           onClick={handleStartGame}
-          className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-bold text-sm py-4 rounded-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-red-900/50 font-mono tracking-wide border border-red-500/30"
+          className="w-full bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-bold text-sm py-4 rounded-lg transition-all duration-300 hover:scale-105 shadow-lg shadow-blue-900/50 border border-blue-500/30"
         >
           <Play className="mr-2 h-4 w-4" />
           התחל משחק!

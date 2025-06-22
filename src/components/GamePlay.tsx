@@ -134,7 +134,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
       await navigator.clipboard.writeText(statsText);
       toast({
         title: "הועתק!",
-        description: "סטטיסטיקות המשחק הועתקו ללוח",
+        description: "סיכום המשחק הועתק ללוח",
       });
     } catch (err) {
       toast({
@@ -152,11 +152,12 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
     
     text += "🏆 דירוג הקבוצות:\n";
     sortedTeams.forEach((team, index) => {
-      const medal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : "🏅";
-      text += `${medal} ${team.name}: ${team.score} נקודות\n`;
+      const trophy = index === 0 ? "🏆 " : "";
+      text += `${trophy}${team.name}: ${team.score} נקודות\n`;
     });
     
-    text += "\n📋 פירוט הקלפים לכל קבוצה:\n\n";
+    text += "\n─────────────────────────────\n\n";
+    text += "📋 פירוט הקלפים לכל קבוצה:\n\n";
     
     gameStats.teams.forEach(team => {
       text += `${team.name}:\n`;
@@ -167,7 +168,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
       text += "\n";
     });
     
-    text += "--נכתב ופותח על ידי בנימין מנשה--";
+    text += "\nbday-charades-bmenashe.lovable.app";
     
     return text;
   };
@@ -228,9 +229,9 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
       </div>
 
       {/* Current Turn */}
-      <Card className="bg-gradient-to-r from-red-800/40 to-red-900/40 border-red-600/50 p-2 text-center shadow-lg shadow-red-900/50 relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 to-red-800 animate-pulse"></div>
-        <div className="text-sm font-bold text-red-300">תור: {currentTeam.name}</div>
+      <Card className="bg-gradient-to-r from-blue-600/40 to-blue-800/40 border-blue-500/50 p-2 text-center shadow-lg shadow-blue-900/50 relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-blue-700 animate-pulse"></div>
+        <div className="text-sm font-bold text-white">תור: {currentTeam.name}</div>
       </Card>
 
       {/* Card Display */}
@@ -262,7 +263,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
                 className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-3 px-4 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-blue-900/50 border border-blue-500/30"
               >
                 <Play className="mr-1 h-3 w-3" />
-                התחל
+                התחל טיימר
               </Button>
             ) : (
               <Card className={`inline-block p-2 ${
@@ -296,7 +297,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
               className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-3 px-4 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-red-900/50 border border-red-500/30"
             >
               <X className="mr-1 h-3 w-3" />
-              כישלון
+              לא הצלחנו
             </Button>
             
             <Button
@@ -304,7 +305,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
               className="bg-gradient-to-r from-green-600 to-emerald-700 hover:from-green-700 hover:to-emerald-800 text-white font-bold py-3 px-4 rounded-lg text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-green-900/50 border border-green-500/30"
             >
               <Check className="mr-1 h-3 w-3" />
-              הצלחה
+              הצלחנו
             </Button>
           </div>
         </div>
@@ -319,7 +320,7 @@ export const GamePlay = ({ gameStats, setGameStats, onNewGame, onResetScores }: 
           className="bg-black/40 border-red-400/50 hover:bg-red-500/20 hover:border-red-400 text-white h-7 px-2 text-xs"
         >
           <Copy className="mr-1 h-3 w-3" />
-          העתק סטטיסטיקות
+          העתק סיכום משחק
         </Button>
       </div>
     </div>
